@@ -23,7 +23,7 @@ public class User {
 
     private String role;
 
-    @Column(nullable = false, length = 8)
+    @Column(nullable = false)
     private String password;
 
    // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
