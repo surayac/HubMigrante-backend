@@ -15,7 +15,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.project.HubMigrante.security.filter.JWTAuthentication;
 import com.project.HubMigrante.security.filter.JWTAuthorization;
 
-
 @Configuration
 public class SpringConfig {
 
@@ -36,8 +35,7 @@ public class SpringConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/login").permitAll()
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/events").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/filter").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
@@ -51,7 +49,6 @@ public class SpringConfig {
                 .addFilterAfter(new JWTAuthorization(), JWTAuthentication.class)
                 .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         return http.build();
-
 
     }
 
