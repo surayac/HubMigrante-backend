@@ -1,7 +1,5 @@
 package com.project.HubMigrante.entity;
 
-import java.util.List;
-
 import jakarta.persistence.*;
 import lombok.*;
 
