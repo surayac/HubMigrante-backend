@@ -7,12 +7,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
 
 import com.project.HubMigrante.service.user.UserService;
 
+@Component
 public class CustomAuthenticationManager implements AuthenticationManager {
 
-      private UserService userService;
+    private UserService userService;
     private BCryptPasswordEncoder bCryptPasswordEncoder;
 
     public CustomAuthenticationManager(UserService userService, BCryptPasswordEncoder bCryptPasswordEncoder) {
