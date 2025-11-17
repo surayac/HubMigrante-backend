@@ -1,5 +1,8 @@
 package com.project.HubMigrante.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -26,7 +29,7 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-   // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    
-   // private List<Simulation> simulations;
+    @Builder.Default
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Simulation> simulations = new ArrayList<>();
 }
