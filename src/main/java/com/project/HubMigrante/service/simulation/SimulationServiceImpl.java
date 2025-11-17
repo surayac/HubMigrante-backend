@@ -1,5 +1,7 @@
 package com.project.HubMigrante.service.simulation;
 
+import java.util.List;
+
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -103,5 +105,17 @@ public class SimulationServiceImpl implements SimulationService {
             default ->
                 "We recommend this visa based on your information.";
         };
+    }
+
+    @Override
+    public List<SimulationResponseDTO> getSimulationsForLoggedUser() {
+
+        User user = getLoggedUser();
+
+        List<Simulation> simulations = simulationRepository.findByUserId(user.getId());
+
+        return simulations.stream()
+                .map(simulationMapper::toDTO)
+                .toList();
     }
 }

@@ -9,6 +9,9 @@ import com.project.HubMigrante.service.simulation.SimulationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,10 +21,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequiredArgsConstructor
 
 public class SimulationController {
-   private final SimulationService simulationService;
+    private final SimulationService simulationService;
 
     @PostMapping
     public SimulationResponseDTO createSimulation(@Valid @RequestBody SimulationRequestDTO dto) {
         return simulationService.createSimulation(dto);
-    } 
+    }
+
+    @GetMapping("/me")
+    public List<SimulationResponseDTO> getMySimulations() {
+        return simulationService.getSimulationsForLoggedUser();
+    }
 }
