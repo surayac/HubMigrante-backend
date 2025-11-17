@@ -1,0 +1,9 @@
+package com.project.HubMigrante.service.simulation;
+
+import com.project.HubMigrante.dto.request.SimulationRequestDTO;
+import com.project.HubMigrante.dto.response.SimulationResponseDTO;
+
+public interface SimulationService {
+
+    SimulationResponseDTO createSimulation(SimulationRequestDTO dto);
+}
