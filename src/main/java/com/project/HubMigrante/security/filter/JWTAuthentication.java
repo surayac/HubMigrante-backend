@@ -46,7 +46,7 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
             return customAuthenticationManager.authenticate(authentication);
         } catch (Exception e) {
             System.err.println("Erro durante autenticação: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-            e.printStackTrace(); 
+            e.printStackTrace();
             throw new RuntimeException("Erro ao tentar autenticar usuário: " + e.getMessage(), e);
         }
     }
@@ -61,7 +61,7 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
 
     @Override
     public void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
-            Authentication authResult) {
+            Authentication authResult) throws IOException {
         List<String> roles = authResult.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority().replace("ROLE_ ", ""))
                 .collect(Collectors.toList());
@@ -71,8 +71,9 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
                 .withClaim("roles", roles)
                 .withExpiresAt(new Date(System.currentTimeMillis() + (5 * 60000)))
                 .sign(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"));
-        response.addHeader("Authorization", "Bearer " + token);
+        // response.addHeader("Authorization", "Bearer " + token);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"token\": \"" + token + "\"}");
+        response.getWriter().flush();
     }
-
 }
-

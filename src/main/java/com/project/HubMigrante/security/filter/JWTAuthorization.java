@@ -44,19 +44,26 @@ public class JWTAuthorization extends OncePerRequestFilter {
 
         String token = header.replace("Bearer ", "");
 
-        DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"))
-                .build()
-                .verify(token);
+        try {
+            DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"))
+                    .build()
+                    .verify(token);
 
-        String email = decodedJWT.getSubject();
-        List<String> roles = decodedJWT.getClaim("roles").asList(String.class);
-        List<GrantedAuthority> authorities = roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role))
-                .collect(Collectors.toList());
+            String email = decodedJWT.getSubject();
+            List<String> roles = decodedJWT.getClaim("roles").asList(String.class);
+            List<GrantedAuthority> authorities = roles.stream()
+                    .map(role -> new SimpleGrantedAuthority(role))
+                    .collect(Collectors.toList());
 
-        Authentication authentication = new UsernamePasswordAuthenticationToken(email, null, authorities);
+            Authentication authentication = new UsernamePasswordAuthenticationToken(email, null, authorities);
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        } catch (Exception e) {
+            System.out.println("JWT ERROR: " + e.getMessage());
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
         filterChain.doFilter(request, response);
     }
