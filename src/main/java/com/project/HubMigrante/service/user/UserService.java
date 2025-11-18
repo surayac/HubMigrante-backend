@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.project.HubMigrante.dto.request.UserRequestDTO;
+import com.project.HubMigrante.dto.request.UserUpdateDTO;
 import com.project.HubMigrante.dto.response.UserResponseDTO;
 import com.project.HubMigrante.entity.User;
 
@@ -17,4 +18,6 @@ public interface UserService {
     User findByEmail(String email);
     UserResponseDTO toResponse(User user);
     UserResponseDTO updateUser(Long id, UserRequestDTO dto);
+    UserResponseDTO updateCurrentUser(String email, UserUpdateDTO dto);
+    void deleteCurrentUser(String email);
 }
