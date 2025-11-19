@@ -46,12 +46,6 @@ public class UserController {
         return ResponseEntity.ok(userService.toResponse(user));
     }
 
-    // @PutMapping("/{id}")
-    // public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id,
-    // @Valid @RequestBody UserRequestDTO user) {
-    // return ResponseEntity.ok(userService.updateUser(id, user));
-    // }
-
     @PutMapping("/me")
     public ResponseEntity<UserResponseDTO> updateCurrentUser(
             Authentication authentication,
@@ -61,12 +55,6 @@ public class UserController {
         return ResponseEntity.ok(userService.updateCurrentUser(email, dto));
     }
 
-    // @DeleteMapping("/{id}")
-    // public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-    // userService.deleteUser(id);
-    // return ResponseEntity.noContent().build();
-    // }
-    
     @DeleteMapping("/me")
     public ResponseEntity<Void> deleteCurrentUser(Authentication auth) {
         userService.deleteCurrentUser(auth.getName());

@@ -115,7 +115,25 @@ public class SimulationServiceImpl implements SimulationService {
         List<Simulation> simulations = simulationRepository.findByUserId(user.getId());
 
         return simulations.stream()
-                .map(simulationMapper::toDTO)
+                .map(sim -> {
+                    SimulationResponseDTO dto = simulationMapper.toDTO(sim);
+                    dto.setMessage(determineMessage(sim.getVisa().getType()));
+                    return dto;
+                })
                 .toList();
+    }
+
+    @Override
+    public void deleteSimulationById(Long id) {
+        User user = getLoggedUser();
+
+        Simulation sim = simulationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Simulation not found"));
+
+        if (!sim.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("You cannot delete this simulation.");
+        }
+
+        simulationRepository.delete(sim);
     }
 }

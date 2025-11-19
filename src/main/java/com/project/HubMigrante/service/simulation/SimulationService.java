@@ -9,4 +9,5 @@ public interface SimulationService {
 
     SimulationResponseDTO createSimulation(SimulationRequestDTO dto);
     List<SimulationResponseDTO> getSimulationsForLoggedUser();
+    void deleteSimulationById(Long id);
 }
