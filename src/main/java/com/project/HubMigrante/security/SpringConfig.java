@@ -36,15 +36,7 @@ public class SpringConfig {
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/events").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/events/filter").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
-
-                        .requestMatchers(HttpMethod.POST, "/api/v1/events/**").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/events/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/events/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/events/*/signup/**").authenticated()
-                        .anyRequest().permitAll())
+                        .anyRequest().authenticated())
                 .addFilter(jwtAuthentication)
                 .addFilterAfter(new JWTAuthorization(), JWTAuthentication.class)
                 .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
