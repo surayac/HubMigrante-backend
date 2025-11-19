@@ -30,13 +30,19 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class SimulationServiceImplTest {
 
-    @Mock private SimulationRepository simulationRepository;
-    @Mock private UserRepository userRepository;
-    @Mock private VisaRepository visaRepository;
-    @Mock private SimulationMapper simulationMapper;
+    @Mock
+    private SimulationRepository simulationRepository;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private VisaRepository visaRepository;
+    @Mock
+    private SimulationMapper simulationMapper;
 
-    @Mock private Authentication authentication;
-    @Mock private SecurityContext securityContext;
+    @Mock
+    private Authentication authentication;
+    @Mock
+    private SecurityContext securityContext;
 
     @InjectMocks
     private SimulationServiceImpl simulationService;
@@ -57,14 +63,11 @@ class SimulationServiceImplTest {
                 .thenReturn(Optional.of(mockUser));
     }
 
-    // --------------------------------------------------------------------
-    // TEST createSimulation()
-    // --------------------------------------------------------------------
     @Test
     void testCreateSimulation_StudyVisa() {
 
         SimulationRequestDTO dto = new SimulationRequestDTO();
-        dto.setOverEighteen(false); // triggers "Study"
+        dto.setOverEighteen(false);
         dto.setHasJobOffer(false);
         dto.setWorksRemotely(false);
         dto.setEnrollmentConfirmed(true);
@@ -102,9 +105,6 @@ class SimulationServiceImplTest {
         verify(simulationRepository).save(any(Simulation.class));
     }
 
-    // --------------------------------------------------------------------
-    // TEST createSimulation() -> Digital Nomad Visa
-    // --------------------------------------------------------------------
     @Test
     void testCreateSimulation_DigitalNomadVisa() {
 
@@ -113,7 +113,7 @@ class SimulationServiceImplTest {
         dto.setHasJobOffer(false);
         dto.setWorksRemotely(true);
         dto.setEnrollmentConfirmed(true);
-        dto.setMontlyIncome("3000"); // meets income
+        dto.setMontlyIncome("3000");
 
         Visa visa = new Visa();
         visa.setType("DigitalNomad");
@@ -142,13 +142,9 @@ class SimulationServiceImplTest {
         assertEquals("DigitalNomad", result.getVisaType());
         assertEquals(
                 "Your remote work and income meet the requirements for the Digital Nomad visa.",
-                result.getMessage()
-        );
+                result.getMessage());
     }
 
-    // --------------------------------------------------------------------
-    // TEST getSimulationsForLoggedUser()
-    // --------------------------------------------------------------------
     @Test
     void testGetSimulationsForLoggedUser() {
 
@@ -179,13 +175,9 @@ class SimulationServiceImplTest {
         assertEquals("Work", result.get(0).getVisaType());
         assertEquals(
                 "Since you have a job offer, we recommend the Work visa.",
-                result.get(0).getMessage()
-        );
+                result.get(0).getMessage());
     }
 
-    // --------------------------------------------------------------------
-    // TEST deleteSimulationById() --> success
-    // --------------------------------------------------------------------
     @Test
     void testDeleteSimulationById_Success() {
 
@@ -200,9 +192,6 @@ class SimulationServiceImplTest {
         verify(simulationRepository).delete(sim);
     }
 
-    // --------------------------------------------------------------------
-    // TEST deleteSimulationById() -> Forbidden
-    // --------------------------------------------------------------------
     @Test
     void testDeleteSimulationById_Forbidden() {
 
@@ -215,22 +204,17 @@ class SimulationServiceImplTest {
 
         when(simulationRepository.findById(33L)).thenReturn(Optional.of(sim));
 
-        RuntimeException ex =
-                assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
 
         assertEquals("You cannot delete this simulation.", ex.getMessage());
     }
 
-    // --------------------------------------------------------------------
-    // TEST deleteSimulationById() -> Not Found
-    // --------------------------------------------------------------------
     @Test
     void testDeleteSimulationById_NotFound() {
 
         when(simulationRepository.findById(33L)).thenReturn(Optional.empty());
 
-        RuntimeException ex =
-                assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
 
         assertEquals("Simulation not found", ex.getMessage());
     }
