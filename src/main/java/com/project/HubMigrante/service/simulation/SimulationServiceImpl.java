@@ -80,7 +80,7 @@ public class SimulationServiceImpl implements SimulationService {
 
     private Visa findVisa(String type) {
         return visaRepository.findByType(type)
-                .orElseThrow(() -> new RuntimeException("Visa '" + type + "' nnot found."));
+                .orElseThrow(() -> new RuntimeException("Visa '" + type + "' not found."));
     }
 
     private boolean incomeAbove(String incomeStr, int min) {
