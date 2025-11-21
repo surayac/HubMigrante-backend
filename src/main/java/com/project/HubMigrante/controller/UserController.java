@@ -49,7 +49,7 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<UserResponseDTO> updateCurrentUser(
             Authentication authentication,
-            @RequestBody UserUpdateDTO dto) {
+            @Valid @RequestBody UserUpdateDTO dto) {
 
         String email = authentication.getName();
         return ResponseEntity.ok(userService.updateCurrentUser(email, dto));
