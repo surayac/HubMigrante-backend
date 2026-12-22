@@ -1,6 +1,7 @@
 package com.project.HubMigrante.security.filter;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,6 +24,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
+
+    private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
 
     private CustomAuthenticationManager customAuthenticationManager;
 
@@ -69,7 +72,7 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
         String token = JWT.create()
                 .withSubject(authResult.getName())
                 .withClaim("roles", roles)
-                .withExpiresAt(new Date(System.currentTimeMillis() + (5 * 60000)))
+                .withExpiresAt(new Date(System.currentTimeMillis() + TOKEN_LIFETIME.toMillis()))
                 .sign(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"));
         // response.addHeader("Authorization", "Bearer " + token);
         response.setContentType("application/json");
