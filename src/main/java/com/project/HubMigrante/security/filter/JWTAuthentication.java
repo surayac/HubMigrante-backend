@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -38,27 +39,24 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
 
             throws AuthenticationException {
 
+        User user;
         try {
-
-            String body = request.getReader().lines().reduce("", (acc, line) -> acc + line);
-
-            User user = new ObjectMapper().readValue(body, User.class);
-
-            Authentication authentication = new UsernamePasswordAuthenticationToken(user.getEmail(),
-                    user.getPassword());
-            return customAuthenticationManager.authenticate(authentication);
-        } catch (Exception e) {
-            System.err.println("Erro durante autenticação: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Erro ao tentar autenticar usuário: " + e.getMessage(), e);
+            user = new ObjectMapper().readValue(request.getReader(), User.class);
+        } catch (IOException e) {
+            throw new BadCredentialsException("Unreadable login request", e);
         }
+
+        Authentication authentication = new UsernamePasswordAuthenticationToken(user.getEmail(),
+                user.getPassword());
+        return customAuthenticationManager.authenticate(authentication);
     }
 
     @Override
     public void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException failed) throws IOException, ServletException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.getWriter().write(failed.getMessage());
+        response.setContentType("application/json");
+        response.getWriter().write("{\"message\": \"Incorrect email or password.\"}");
         response.getWriter().flush();
     }
 
