@@ -22,15 +22,6 @@ public class GlobalExceptionHandler {
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.toList());
 
-        for (String msg : errors) {
-            if (msg.toLowerCase().contains("tamaño") ||
-                    msg.toLowerCase().contains("size") ||
-                    msg.toLowerCase().contains("must be")) {
-                return ResponseEntity.badRequest().body(
-                        Map.of("message", "Password must be at most 8 characters"));
-            }
-        }
-
         return ResponseEntity.badRequest().body(Map.of("errors", errors));
     }
 
