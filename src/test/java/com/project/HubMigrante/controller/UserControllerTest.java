@@ -43,7 +43,7 @@ class UserControllerTest {
                 UserRequestDTO req = new UserRequestDTO();
                 req.setName("John");
                 req.setEmail("john@test.com");
-                req.setPassword("123456");
+                req.setPassword("12345678");
 
                 UserResponseDTO resp = new UserResponseDTO();
                 resp.setId(1L);
@@ -133,7 +133,7 @@ class UserControllerTest {
                 UserUpdateDTO dto = new UserUpdateDTO();
                 dto.setName("Updated");
                 dto.setEmail("updated@test.com");
-                dto.setPassword("newpass");
+                dto.setPassword("newpassword");
 
                 UserResponseDTO resp = new UserResponseDTO();
                 resp.setId(1L);
@@ -164,5 +164,82 @@ class UserControllerTest {
                 mockMvc.perform(
                                 delete("/api/v1/users/me").principal(auth))
                                 .andExpect(status().isNoContent());
+        }
+
+        @Test
+        void testCreateUser_PasswordTooShort() throws Exception {
+
+                UserRequestDTO req = new UserRequestDTO();
+                req.setName("John");
+                req.setEmail("john@test.com");
+                req.setPassword("1234567");
+
+                mockMvc.perform(
+                                post("/api/v1/users")
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(req)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.errors[0]")
+                                                .value("Password must be between 8 and 72 characters"));
+
+                verify(userService, never()).addUser(any());
+        }
+
+        @Test
+        void testCreateUser_LongPasswordAccepted() throws Exception {
+
+                UserRequestDTO req = new UserRequestDTO();
+                req.setName("John");
+                req.setEmail("john@test.com");
+                req.setPassword("a much longer passphrase");
+
+                when(userService.addUser(any(UserRequestDTO.class))).thenReturn(new UserResponseDTO());
+
+                mockMvc.perform(
+                                post("/api/v1/users")
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(req)))
+                                .andExpect(status().isCreated());
+        }
+
+        @Test
+        void testUpdateCurrentUser_PasswordTooShort() throws Exception {
+
+                Authentication auth = mock(Authentication.class);
+                when(auth.getName()).thenReturn("u1@test.com");
+
+                UserUpdateDTO dto = new UserUpdateDTO();
+                dto.setPassword("short");
+
+                mockMvc.perform(
+                                put("/api/v1/users/me")
+                                                .principal(auth)
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.errors[0]")
+                                                .value("Password must be between 8 and 72 characters"));
+
+                verify(userService, never()).updateCurrentUser(any(), any());
+        }
+
+        @Test
+        void testUpdateCurrentUser_WithoutPassword() throws Exception {
+
+                Authentication auth = mock(Authentication.class);
+                when(auth.getName()).thenReturn("u1@test.com");
+
+                UserUpdateDTO dto = new UserUpdateDTO();
+                dto.setName("Updated");
+
+                when(userService.updateCurrentUser(eq("u1@test.com"), any(UserUpdateDTO.class)))
+                                .thenReturn(new UserResponseDTO());
+
+                mockMvc.perform(
+                                put("/api/v1/users/me")
+                                                .principal(auth)
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isOk());
         }
 }
