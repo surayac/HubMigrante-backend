@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.project.HubMigrante.entity.Visa;
+import com.project.HubMigrante.exception.NotFoundException;
 import com.project.HubMigrante.repository.VisaRepository;
 import com.project.HubMigrante.service.visa.VisaServiceImpl;
 
@@ -61,8 +62,8 @@ class VisaServiceImplTest {
     void testGetVisaById_NotFound() {
         when(visaRepository.findById(1L)).thenReturn(Optional.empty());
 
-        RuntimeException ex = assertThrows(
-                RuntimeException.class,
+        NotFoundException ex = assertThrows(
+                NotFoundException.class,
                 () -> visaService.findById(1L)
         );
 

@@ -3,6 +3,7 @@ package com.project.HubMigrante.service;
 import com.project.HubMigrante.dto.request.UserRequestDTO;
 import com.project.HubMigrante.dto.response.UserResponseDTO;
 import com.project.HubMigrante.entity.User;
+import com.project.HubMigrante.exception.NotFoundException;
 import com.project.HubMigrante.mapper.UserMapper;
 import com.project.HubMigrante.repository.UserRepository;
 import com.project.HubMigrante.security.UserDetail;
@@ -111,7 +112,7 @@ class UserServiceImplTest {
 
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> userService.getUserById(1L));
+        assertThrows(NotFoundException.class, () -> userService.getUserById(1L));
     }
 
     @Test
@@ -149,7 +150,7 @@ class UserServiceImplTest {
 
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> userService.updateUser(1L, new UserRequestDTO()));
+        assertThrows(NotFoundException.class, () -> userService.updateUser(1L, new UserRequestDTO()));
     }
 
 
@@ -168,7 +169,7 @@ class UserServiceImplTest {
 
         when(userRepository.existsById(1L)).thenReturn(false);
 
-        assertThrows(RuntimeException.class, () -> userService.deleteUser(1L));
+        assertThrows(NotFoundException.class, () -> userService.deleteUser(1L));
     }
 
 
