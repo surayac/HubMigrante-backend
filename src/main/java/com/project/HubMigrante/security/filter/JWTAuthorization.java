@@ -11,9 +11,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.project.HubMigrante.security.JwtService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,6 +20,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 public class JWTAuthorization extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+
+    public JWTAuthorization(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -45,9 +50,7 @@ public class JWTAuthorization extends OncePerRequestFilter {
         String token = header.replace("Bearer ", "");
 
         try {
-            DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"))
-                    .build()
-                    .verify(token);
+            DecodedJWT decodedJWT = jwtService.verify(token);
 
             String email = decodedJWT.getSubject();
             List<String> roles = decodedJWT.getClaim("roles").asList(String.class);

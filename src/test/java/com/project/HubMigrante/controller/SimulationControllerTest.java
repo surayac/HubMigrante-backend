@@ -3,6 +3,8 @@ package com.project.HubMigrante.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.HubMigrante.dto.request.SimulationRequestDTO;
 import com.project.HubMigrante.dto.response.SimulationResponseDTO;
+import com.project.HubMigrante.exception.ForbiddenException;
+import com.project.HubMigrante.exception.NotFoundException;
 import com.project.HubMigrante.service.simulation.SimulationService;
 
 import org.junit.jupiter.api.Test;
@@ -106,5 +108,27 @@ class SimulationControllerTest {
 
         mockMvc.perform(delete("/api/v1/simulations/10"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void testDeleteSimulation_NotFound() throws Exception {
+
+        doThrow(new NotFoundException("Simulation not found"))
+                .when(simulationService).deleteSimulationById(10L);
+
+        mockMvc.perform(delete("/api/v1/simulations/10"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Simulation not found"));
+    }
+
+    @Test
+    void testDeleteSimulation_Forbidden() throws Exception {
+
+        doThrow(new ForbiddenException("You cannot delete this simulation."))
+                .when(simulationService).deleteSimulationById(10L);
+
+        mockMvc.perform(delete("/api/v1/simulations/10"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("You cannot delete this simulation."));
     }
 }

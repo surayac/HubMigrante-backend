@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.project.HubMigrante.entity.Visa;
+import com.project.HubMigrante.exception.NotFoundException;
 import com.project.HubMigrante.repository.VisaRepository;
 
 @Service
@@ -22,7 +23,7 @@ public class VisaServiceImpl implements VisaService {
     @Override
     public Visa findById(Long id) {
         return visaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Visa not found"));
+                .orElseThrow(() -> new NotFoundException("Visa not found"));
     }
 
 }

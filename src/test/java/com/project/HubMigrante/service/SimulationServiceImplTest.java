@@ -3,6 +3,9 @@ package com.project.HubMigrante.service;
 import com.project.HubMigrante.dto.request.SimulationRequestDTO;
 import com.project.HubMigrante.dto.response.SimulationResponseDTO;
 import com.project.HubMigrante.entity.Simulation;
+import com.project.HubMigrante.exception.ForbiddenException;
+import com.project.HubMigrante.exception.NotFoundException;
+import com.project.HubMigrante.exception.UnauthorizedException;
 import com.project.HubMigrante.entity.User;
 import com.project.HubMigrante.entity.Visa;
 import com.project.HubMigrante.mapper.SimulationMapper;
@@ -204,7 +207,7 @@ class SimulationServiceImplTest {
 
         when(simulationRepository.findById(33L)).thenReturn(Optional.of(sim));
 
-        RuntimeException ex = assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
+        ForbiddenException ex = assertThrows(ForbiddenException.class, () -> simulationService.deleteSimulationById(33L));
 
         assertEquals("You cannot delete this simulation.", ex.getMessage());
     }
@@ -214,8 +217,16 @@ class SimulationServiceImplTest {
 
         when(simulationRepository.findById(33L)).thenReturn(Optional.empty());
 
-        RuntimeException ex = assertThrows(RuntimeException.class, () -> simulationService.deleteSimulationById(33L));
+        NotFoundException ex = assertThrows(NotFoundException.class, () -> simulationService.deleteSimulationById(33L));
 
         assertEquals("Simulation not found", ex.getMessage());
+    }
+
+    @Test
+    void testGetSimulations_AccountGone() {
+
+        when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.empty());
+
+        assertThrows(UnauthorizedException.class, () -> simulationService.getSimulationsForLoggedUser());
     }
 }
