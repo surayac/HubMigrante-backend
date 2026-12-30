@@ -14,6 +14,7 @@ import com.project.HubMigrante.dto.request.UserUpdateDTO;
 import com.project.HubMigrante.dto.response.UserResponseDTO;
 import com.project.HubMigrante.entity.User;
 import com.project.HubMigrante.exception.NotFoundException;
+import com.project.HubMigrante.exception.UnauthorizedException;
 import com.project.HubMigrante.mapper.UserMapper;
 import com.project.HubMigrante.repository.UserRepository;
 import com.project.HubMigrante.security.UserDetail;
@@ -69,7 +70,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public UserResponseDTO updateCurrentUser(String email, UserUpdateDTO dto) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UnauthorizedException("Your session is no longer valid. Please log in again."));
 
         if (dto.getName() != null && !dto.getName().isBlank()) {
             user.setName(dto.getName());
@@ -106,7 +107,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+                .orElseThrow(() -> new UnauthorizedException("Your session is no longer valid. Please log in again."));
     }
 
     @Override
@@ -117,7 +118,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Override
     public void deleteCurrentUser(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UnauthorizedException("Your session is no longer valid. Please log in again."));
 
         userRepository.delete(user);
     }

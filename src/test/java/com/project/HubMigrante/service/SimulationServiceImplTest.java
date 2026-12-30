@@ -5,6 +5,7 @@ import com.project.HubMigrante.dto.response.SimulationResponseDTO;
 import com.project.HubMigrante.entity.Simulation;
 import com.project.HubMigrante.exception.ForbiddenException;
 import com.project.HubMigrante.exception.NotFoundException;
+import com.project.HubMigrante.exception.UnauthorizedException;
 import com.project.HubMigrante.entity.User;
 import com.project.HubMigrante.entity.Visa;
 import com.project.HubMigrante.mapper.SimulationMapper;
@@ -219,5 +220,13 @@ class SimulationServiceImplTest {
         NotFoundException ex = assertThrows(NotFoundException.class, () -> simulationService.deleteSimulationById(33L));
 
         assertEquals("Simulation not found", ex.getMessage());
+    }
+
+    @Test
+    void testGetSimulations_AccountGone() {
+
+        when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.empty());
+
+        assertThrows(UnauthorizedException.class, () -> simulationService.getSimulationsForLoggedUser());
     }
 }

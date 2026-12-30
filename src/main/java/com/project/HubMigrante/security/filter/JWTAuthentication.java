@@ -1,8 +1,6 @@
 package com.project.HubMigrante.security.filter;
 
 import java.io.IOException;
-import java.time.Duration;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -12,12 +10,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.HubMigrante.entity.User;
 import com.project.HubMigrante.security.CustomAuthenticationManager;
+import com.project.HubMigrante.security.JwtService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,12 +22,12 @@ import jakarta.servlet.http.HttpServletResponse;
 
 public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
 
-    private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
-
     private CustomAuthenticationManager customAuthenticationManager;
+    private JwtService jwtService;
 
-    public JWTAuthentication(CustomAuthenticationManager customAuthenticationManager) {
+    public JWTAuthentication(CustomAuthenticationManager customAuthenticationManager, JwtService jwtService) {
         this.customAuthenticationManager = customAuthenticationManager;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -67,11 +63,7 @@ public class JWTAuthentication extends UsernamePasswordAuthenticationFilter {
                 .map(grantedAuthority -> grantedAuthority.getAuthority().replace("ROLE_ ", ""))
                 .collect(Collectors.toList());
 
-        String token = JWT.create()
-                .withSubject(authResult.getName())
-                .withClaim("roles", roles)
-                .withExpiresAt(new Date(System.currentTimeMillis() + TOKEN_LIFETIME.toMillis()))
-                .sign(Algorithm.HMAC512("383jdshjd8ADADF$$fsdfs4d.r4fse4frfr"));
+        String token = jwtService.createToken(authResult.getName(), roles);
         // response.addHeader("Authorization", "Bearer " + token);
         response.setContentType("application/json");
         response.getWriter().write("{\"token\": \"" + token + "\"}");

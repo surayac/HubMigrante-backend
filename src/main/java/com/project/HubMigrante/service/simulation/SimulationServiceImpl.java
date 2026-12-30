@@ -12,6 +12,7 @@ import com.project.HubMigrante.entity.User;
 import com.project.HubMigrante.entity.Visa;
 import com.project.HubMigrante.exception.ForbiddenException;
 import com.project.HubMigrante.exception.NotFoundException;
+import com.project.HubMigrante.exception.UnauthorizedException;
 import com.project.HubMigrante.mapper.SimulationMapper;
 import com.project.HubMigrante.repository.SimulationRepository;
 import com.project.HubMigrante.repository.UserRepository;
@@ -56,7 +57,7 @@ public class SimulationServiceImpl implements SimulationService {
     private User getLoggedUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Logged user not found."));
+                .orElseThrow(() -> new UnauthorizedException("Your session is no longer valid. Please log in again."));
     }
 
     private Visa determineVisa(SimulationRequestDTO dto) {

@@ -5,6 +5,8 @@ import com.project.HubMigrante.dto.request.UserRequestDTO;
 import com.project.HubMigrante.dto.request.UserUpdateDTO;
 import com.project.HubMigrante.dto.response.UserResponseDTO;
 import com.project.HubMigrante.entity.User;
+import com.project.HubMigrante.exception.UnauthorizedException;
+import com.project.HubMigrante.security.JwtService;
 import com.project.HubMigrante.service.user.UserService;
 
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,9 @@ class UserControllerTest {
 
         @MockBean
         private UserService userService;
+
+        @MockBean
+        private JwtService jwtService;
 
         @Autowired
         private ObjectMapper objectMapper;
@@ -232,8 +237,11 @@ class UserControllerTest {
                 UserUpdateDTO dto = new UserUpdateDTO();
                 dto.setName("Updated");
 
+                UserResponseDTO resp = new UserResponseDTO();
+                resp.setEmail("u1@test.com");
+
                 when(userService.updateCurrentUser(eq("u1@test.com"), any(UserUpdateDTO.class)))
-                                .thenReturn(new UserResponseDTO());
+                                .thenReturn(resp);
 
                 mockMvc.perform(
                                 put("/api/v1/users/me")
@@ -241,5 +249,75 @@ class UserControllerTest {
                                                 .contentType(MediaType.APPLICATION_JSON)
                                                 .content(objectMapper.writeValueAsString(dto)))
                                 .andExpect(status().isOk());
+        }
+
+        @Test
+        void testUpdateCurrentUser_EmailChangedReturnsNewToken() throws Exception {
+
+                Authentication auth = mock(Authentication.class);
+                when(auth.getName()).thenReturn("old@test.com");
+
+                UserUpdateDTO dto = new UserUpdateDTO();
+                dto.setEmail("new@test.com");
+
+                UserResponseDTO resp = new UserResponseDTO();
+                resp.setId(1L);
+                resp.setName("Ana");
+                resp.setEmail("new@test.com");
+
+                when(userService.updateCurrentUser(eq("old@test.com"), any(UserUpdateDTO.class))).thenReturn(resp);
+                when(jwtService.createToken(eq("new@test.com"), anyList())).thenReturn("new-token");
+
+                mockMvc.perform(
+                                put("/api/v1/users/me")
+                                                .principal(auth)
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.email").value("new@test.com"))
+                                .andExpect(jsonPath("$.token").value("new-token"));
+        }
+
+        @Test
+        void testUpdateCurrentUser_SameEmailReturnsNoToken() throws Exception {
+
+                Authentication auth = mock(Authentication.class);
+                when(auth.getName()).thenReturn("ana@test.com");
+
+                UserUpdateDTO dto = new UserUpdateDTO();
+                dto.setName("Ana María");
+                dto.setEmail("ana@test.com");
+
+                UserResponseDTO resp = new UserResponseDTO();
+                resp.setId(1L);
+                resp.setName("Ana María");
+                resp.setEmail("ana@test.com");
+
+                when(userService.updateCurrentUser(eq("ana@test.com"), any(UserUpdateDTO.class))).thenReturn(resp);
+
+                mockMvc.perform(
+                                put("/api/v1/users/me")
+                                                .principal(auth)
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .content(objectMapper.writeValueAsString(dto)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.token").doesNotExist());
+
+                verify(jwtService, never()).createToken(any(), any());
+        }
+
+        @Test
+        void testGetCurrentUser_AccountGone() throws Exception {
+
+                Authentication auth = mock(Authentication.class);
+                when(auth.getName()).thenReturn("gone@test.com");
+
+                when(userService.findByEmail("gone@test.com"))
+                                .thenThrow(new UnauthorizedException("Your session is no longer valid. Please log in again."));
+
+                mockMvc.perform(get("/api/v1/users/me").principal(auth))
+                                .andExpect(status().isUnauthorized())
+                                .andExpect(jsonPath("$.message")
+                                                .value("Your session is no longer valid. Please log in again."));
         }
 }
