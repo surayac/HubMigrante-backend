@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.project.HubMigrante.controller.SimulationController;
@@ -17,6 +18,7 @@ import com.project.HubMigrante.service.simulation.SimulationService;
 
 @WebMvcTest(SimulationController.class)
 @Import({ SpringConfig.class, JwtService.class })
+@TestPropertySource(properties = "jwt.secret=test-secret-test-secret-test-secret-test-secret-test-secret-1234")
 class SecurityRulesTest {
 
     @Autowired

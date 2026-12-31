@@ -20,7 +20,7 @@ class JWTAuthenticationTest {
 
     @Test
     void issuedTokenLastsOneHour() throws Exception {
-        JWTAuthentication filter = new JWTAuthentication(null, new JwtService());
+        JWTAuthentication filter = new JWTAuthentication(null, new JwtService("test-secret-test-secret-test-secret-test-secret-test-secret-1234"));
         MockHttpServletResponse response = new MockHttpServletResponse();
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "ana@example.com", null, List.of(new SimpleGrantedAuthority("ROLE_USER")));

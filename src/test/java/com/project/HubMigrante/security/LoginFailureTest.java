@@ -24,7 +24,7 @@ class LoginFailureTest {
     @BeforeEach
     void setUp() {
         authenticationManager = mock(CustomAuthenticationManager.class);
-        filter = new JWTAuthentication(authenticationManager, new JwtService());
+        filter = new JWTAuthentication(authenticationManager, new JwtService("test-secret-test-secret-test-secret-test-secret-test-secret-1234"));
         filter.setFilterProcessesUrl("/login");
     }
 
