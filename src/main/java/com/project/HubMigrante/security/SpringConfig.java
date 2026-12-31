@@ -2,6 +2,7 @@ package com.project.HubMigrante.security;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,10 +23,13 @@ public class SpringConfig {
 
     private CustomAuthenticationManager customAuthenticationManager;
     private JwtService jwtService;
+    private List<String> allowedOrigins;
 
-    public SpringConfig(CustomAuthenticationManager customAuthenticationManager, JwtService jwtService) {
+    public SpringConfig(CustomAuthenticationManager customAuthenticationManager, JwtService jwtService,
+            @Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
         this.customAuthenticationManager = customAuthenticationManager;
         this.jwtService = jwtService;
+        this.allowedOrigins = allowedOrigins;
     }
 
     @Bean
@@ -52,7 +56,7 @@ public class SpringConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
